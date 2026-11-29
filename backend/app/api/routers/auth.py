@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
@@ -74,12 +75,21 @@ async def login_user(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: db_Dependency,
 ):
-    # OAuth2PasswordRequestForm uses 'username' field per OAuth2 spec,
-    # but we treat it as the user's email address
-    email = form_data.username.strip().lower()
+    """Authenticate with either an email address or a username.
 
-    statement = select(User).where(User.email == email)
+    OAuth2PasswordRequestForm uses the field name ``username`` per the OAuth2
+    spec. The value may be the user's email address or the username generated
+    at registration; both identify the same account.
+    """
+    identifier = form_data.username.strip().lower()
+
+    # Prefer the email match so existing email-based clients keep working.
+    statement = select(User).where(User.email == identifier)
     user = (await db.exec(statement)).first()
+
+    if user is None:
+        statement = select(User).where(func.lower(User.username) == identifier)
+        user = (await db.exec(statement)).first()
 
     if user is None or not verify_password(
         form_data.password,
@@ -87,7 +97,7 @@ async def login_user(
     ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="Incorrect email, username, or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -101,6 +111,14 @@ async def login_user(
         "access_token": token,
         "token_type": "bearer",
     }
+
+
+@router.get("/user", response_model=UserResponse)
+async def get_user_details(
+    current_user: user_dependency,
+):
+    """Return the profile of the currently authenticated user."""
+    return current_user
 
 
 @router.patch("/edituser", response_model=UserResponse)

@@ -51,6 +51,36 @@ class TestLogin:
         assert "access_token" in response.json()
 
     @pytest.mark.asyncio
+    async def test_successful_login_with_username(self, client: AsyncClient):
+        """Login accepts the username generated at registration, not only email."""
+        email = "username-login@example.com"
+        await self._register_user(client, email=email)
+
+        response = await client.post(
+            "/auth/login",
+            data={
+                "username": "username-login",
+                "password": "SecurePass123!",
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["token_type"] == "bearer"
+
+    @pytest.mark.asyncio
+    async def test_login_with_username_is_case_insensitive(self, client: AsyncClient):
+        """Username login is case-insensitive, matching email login behaviour."""
+        await self._register_user(client, email="case-user@example.com")
+
+        response = await client.post(
+            "/auth/login",
+            data={
+                "username": "CASE-USER",
+                "password": "SecurePass123!",
+            },
+        )
+        assert response.status_code == 200
+
+    @pytest.mark.asyncio
     async def test_login_incorrect_password(self, client: AsyncClient):
         """Test that incorrect password returns 401."""
         await self._register_user(client)

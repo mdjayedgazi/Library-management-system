@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import type { NavbarProps } from '../type.ts'
+import type { NavbarProps } from '../types/type.ts'
 
 export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)

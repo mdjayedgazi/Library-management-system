@@ -5,6 +5,7 @@ from app.models.user import Role
 
 
 class UserResponse(SQLModel):
+    id: int
     first_name: str
     last_name: str
     username: str | None = None

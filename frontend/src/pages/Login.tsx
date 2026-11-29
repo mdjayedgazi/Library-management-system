@@ -1,29 +1,72 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
+import { baseUel } from '../servies/BaseUel.tsx'
+import type { LoginResponse, LoginError } from '../types/type.ts'
 
-type LoginProps = {
-  onLogin?: (credentials: { email: string; password: string }) => void | Promise<void>
-}
-
-const Login = ({ onLogin }: LoginProps) => {
-  const [email, setEmail] = useState('')
+const Login = () => {
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
-
-    if (!onLogin) {
-      setError('Login functionality has not been connected yet.')
-      return
-    }
+    setSuccess('')
 
     try {
       setLoading(true)
-      await onLogin({ email, password })
+
+      const formData = new URLSearchParams()
+      formData.append('username', username)
+      formData.append('password', password)
+
+      const response = await fetch(`${baseUel}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
+        },
+        body: formData,
+      })
+
+      const data = (await response.json().catch(() => null)) as (LoginResponse & LoginError) | null
+
+      if (!response.ok) {
+        const detail = data?.detail
+        const errorMessage = Array.isArray(detail)
+          ? detail
+              .map((item) => item.msg)
+              .filter(Boolean)
+              .join(', ')
+          : detail || `Unable to sign in (HTTP ${response.status}). Please try again.`
+
+        setError(errorMessage)
+        return
+      }
+
+      if (!data?.access_token) {
+        setError('Access token was not returned by the server.')
+        return
+      }
+
+      const userRes = await fetch(`${baseUel}/auth/user`, {
+        headers: {
+          Authorization: `Bearer ${data.access_token}`,
+        },
+      })
+
+      if (!userRes.ok) {
+        setError('Signed in, but your profile could not be loaded. Please try again.')
+        return
+      }
+
+      localStorage.setItem('access_token', data.access_token)
+      setSuccess('Login successful!')
+      setUsername('')
+      setPassword('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.')
     } finally {
@@ -33,7 +76,6 @@ const Login = ({ onLogin }: LoginProps) => {
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-base-200/40 px-4 py-12">
-      {/* Login Card */}
       <section className="w-full max-w-md rounded-2xl border border-base-300 bg-base-100 p-7 shadow-xl sm:p-9">
         {/* Heading */}
         <div className="mb-8 text-center">
@@ -60,31 +102,29 @@ const Login = ({ onLogin }: LoginProps) => {
 
         {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Email */}
+          {/* Email or username */}
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-semibold">
-              Email address
+            <label htmlFor="username" className="text-sm font-semibold">
+              Email or username
             </label>
 
             <input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
+              id="username"
+              type="text"
+              placeholder="Email or username"
+              autoComplete="username"
               required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
               className="input input-bordered w-full"
             />
           </div>
 
           {/* Password */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="password" className="text-sm font-semibold">
-                Password
-              </label>
-            </div>
+            <label htmlFor="password" className="text-sm font-semibold">
+              Password
+            </label>
 
             <div className="relative">
               <input
@@ -113,6 +153,13 @@ const Login = ({ onLogin }: LoginProps) => {
           {error && (
             <p role="alert" className="text-sm text-error">
               {error}
+            </p>
+          )}
+
+          {/* Success */}
+          {success && (
+            <p role="status" className="text-sm text-success">
+              {success}
             </p>
           )}
 
