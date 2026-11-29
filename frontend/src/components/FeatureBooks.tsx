@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { baseUel } from '../servies/BaseUel.tsx'
-import type { Book } from '../type.ts'
+import type { Book } from '../types/type.ts'
 import BookCard from './BookCard.tsx'
 
 const FeatureBooks = () => {
