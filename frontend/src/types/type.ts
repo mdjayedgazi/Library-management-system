@@ -1,4 +1,3 @@
-
 export interface Book {
   id: number
   title: string
@@ -64,5 +63,5 @@ export type LoginResponse = {
 }
 
 export type LoginError = {
-  detail?: string | { msg?: string }[]
+  detail?: string | ValidationError[]
 }

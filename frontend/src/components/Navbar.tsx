@@ -6,7 +6,9 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
   const [isOpen, setIsOpen] = useState(false)
   const { pathname } = useLocation()
 
-  const isAuthPage = pathname === '/login' || pathname === '/register'
+  // CHANGED: the signup route is /signup, so the public auth pages are
+  // /login and /signup (previously this checked a non-existent /register).
+  const isAuthPage = pathname === '/login' || pathname === '/signup'
 
   const avatarLetter =
     user?.name?.trim().charAt(0).toUpperCase() || user?.email?.trim().charAt(0).toUpperCase() || 'U'
@@ -96,6 +98,14 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
           {!isAuthPage &&
             (isAuthenticated ? (
               <>
+                {/* CHANGED: sign-in now lands on /account, so give it a link. */}
+                <Link
+                  to="/account"
+                  className="rounded-lg px-4 py-2 text-[13px] font-medium text-zinc-300 transition-colors hover:text-white"
+                >
+                  My Account
+                </Link>
+
                 <UserProfile />
 
                 <button
@@ -116,7 +126,7 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
                 </Link>
 
                 <Link
-                  to="/register"
+                  to="/signup"
                   className="rounded-lg bg-white px-4 py-2.5 text-[13px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
                 >
                   Get started
@@ -239,6 +249,15 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
             <div className="space-y-4 border-t border-white/8 pt-4">
               {isAuthenticated ? (
                 <>
+                  {/* CHANGED: mobile link to the protected account page. */}
+                  <Link
+                    to="/account"
+                    onClick={() => setIsOpen(false)}
+                    className="block rounded-lg px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white"
+                  >
+                    My Account
+                  </Link>
+
                   <UserProfile />
 
                   <button
@@ -260,7 +279,7 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
                   </Link>
 
                   <Link
-                    to="/register"
+                    to="/signup"
                     onClick={() => setIsOpen(false)}
                     className="flex-1 rounded-lg bg-white py-3 text-center text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
                   >

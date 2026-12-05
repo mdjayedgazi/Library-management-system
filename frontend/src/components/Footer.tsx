@@ -114,7 +114,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/register" className="transition-colors hover:text-white">
+                <Link to="/signup" className="transition-colors hover:text-white">
                   Create Account
                 </Link>
               </li>
