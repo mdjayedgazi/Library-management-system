@@ -3,6 +3,7 @@ import { Outlet, useNavigate } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { useAuth } from '../context/useAuth.ts'
+import { resolveProfileImageUrl } from '../servies/profileImage.ts'
 import type { NavbarUser } from '../types/type.ts'
 
 const Root = () => {
@@ -18,7 +19,9 @@ const Root = () => {
     ? {
         name: `${authUser.first_name} ${authUser.last_name}`.trim() || authUser.username,
         email: authUser.email,
-        image: null,
+        // The navbar reads shared auth state, so a new upload shows up here
+        // immediately without a page reload.
+        image: resolveProfileImageUrl(authUser.profile_image),
       }
     : null
 

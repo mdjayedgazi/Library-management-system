@@ -10,6 +10,8 @@ export interface User {
   phone_number: string | null
   role: string
   username: string | null
+  /** Relative path such as /uploads/profile_images/... or null if unset. */
+  profile_image?: string | null
 }
 
 export interface AuthContextType {
