@@ -13,6 +13,7 @@ class UserResponse(SQLModel):
     role: Role
     is_active: bool
     phone_number: str | None = None
+    profile_image: str | None = None
 
 
 class UpdateUser(SQLModel):
