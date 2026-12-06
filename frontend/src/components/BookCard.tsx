@@ -1,4 +1,4 @@
-import type { Book } from '../type.ts'
+import type { Book } from '../types/type.ts'
 
 type BookCardProps = {
   book: Book

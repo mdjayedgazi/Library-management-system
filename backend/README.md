@@ -48,6 +48,7 @@ Authorization: Bearer <access_token>
 | GET | `/auth/user` | Bearer | Get the authenticated user's profile |
 | PATCH | `/auth/edituser` | Bearer | Update own profile |
 | PATCH | `/auth/changepassword` | Bearer | Change own password |
+| POST | `/auth/profile-image` | Bearer | Upload or replace own profile image |
 | GET | `/books/all` | — | List books |
 | GET | `/books/{book_id}` | — | Book detail |
 | POST | `/books/reserve/{book_id}` | Bearer | Reserve a book |
@@ -89,9 +90,31 @@ curl "$API_BASE/auth/user" -H "Authorization: Bearer $TOKEN"
   "email": "jane.doe@example.com",
   "role": "member",
   "is_active": true,
-  "phone_number": null
+  "phone_number": null,
+  "profile_image": null
 }
 ```
 
 Password hashes, access tokens, and other internal security fields are never
 included in the response.
+
+### `POST /auth/profile-image`
+
+Uploads or replaces the authenticated user's profile photo.
+
+- **Auth:** required (`Authorization: Bearer <token>`)
+- **Body:** `multipart/form-data` with a single `file` field
+- **Accepted:** JPG, PNG, or WebP, up to 2 MB (checked by declared content
+  type, byte size, and the file's real signature)
+- **Response model:** `UserResponse`, whose `profile_image` is a relative path
+  such as `/uploads/profile_images/1-3f2a....jpg`
+- **Serving:** files are served read-only from `/uploads/...`; the stored
+  filename is random and never derived from the uploaded filename
+- **Errors:** `400` empty file, `401` unauthenticated, `413` over 2 MB,
+  `415` unsupported or invalid image
+
+```bash
+curl -X POST "$API_BASE/auth/profile-image" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@avatar.jpg;type=image/jpeg"
+```

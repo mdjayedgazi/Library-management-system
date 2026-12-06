@@ -1,7 +1,23 @@
-import { useState, type SubmitEvent } from 'react'
-import { Link } from 'react-router'
+import { useState, type FormEvent, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router'
 import { baseUel } from '../servies/BaseUel.tsx'
 import type { LoginResponse, LoginError } from '../types/type.ts'
+import { useAuth } from '../context/useAuth.ts'
+import { ACCESS_TOKEN_KEY, type User } from '../context/AuthContext.ts'
+
+// CHANGED: only allow redirects to internal paths such as "/account", never to
+// another site such as "https://evil.example".
+const getRedirectPath = (state: unknown): string => {
+  if (typeof state !== 'object' || state === null || !('from' in state)) {
+    return '/account'
+  }
+
+  const from = state.from
+
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
+    ? from
+    : '/account'
+}
 
 const Login = () => {
   const [username, setUsername] = useState('')
@@ -10,8 +26,18 @@ const Login = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const navigate = useNavigate()
+  const location = useLocation()
+  // CHANGED: one shared hook instead of a local useContext + manual check.
+  const { setAuthUser , authUser} = useAuth()
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+      useEffect(() => {
+        if (authUser) {
+          console.dir(authUser)
+        }
+      }, [authUser])
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
     setSuccess('')
@@ -32,29 +58,35 @@ const Login = () => {
         body: formData,
       })
 
-      const data = (await response.json().catch(() => null)) as (LoginResponse & LoginError) | null
+      const data = (await response.json().catch(() => null)) as LoginResponse | LoginError | null
 
       if (!response.ok) {
-        const detail = data?.detail
-        const errorMessage = Array.isArray(detail)
-          ? detail
-              .map((item) => item.msg)
-              .filter(Boolean)
-              .join(', ')
-          : detail || `Unable to sign in (HTTP ${response.status}). Please try again.`
+        const detail = data && 'detail' in data ? data.detail : undefined
 
-        setError(errorMessage)
+        const errorMessage =
+          typeof detail === 'string'
+            ? detail
+            : Array.isArray(detail)
+              ? detail
+                  .map((item) => item.msg)
+                  .filter((message): message is string => Boolean(message))
+                  .join(', ')
+              : ''
+
+        setError(errorMessage || `Unable to sign in (HTTP ${response.status}). Please try again.`)
         return
       }
 
-      if (!data?.access_token) {
+      if (!data || !('access_token' in data) || !data.access_token) {
         setError('Access token was not returned by the server.')
         return
       }
 
+      const accessToken = data.access_token
+
       const userRes = await fetch(`${baseUel}/auth/user`, {
         headers: {
-          Authorization: `Bearer ${data.access_token}`,
+          Authorization: `Bearer ${accessToken}`,
         },
       })
 
@@ -63,10 +95,23 @@ const Login = () => {
         return
       }
 
-      localStorage.setItem('access_token', data.access_token)
+      const userData = (await userRes.json().catch(() => null)) as User | null
+
+      if (!userData || typeof userData.id !== 'number' || typeof userData.email !== 'string') {
+        setError('Signed in, but your profile could not be loaded. Please try again.')
+        return
+      }
+
+      localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
+      // CHANGED: state updates are asynchronous, so we never read authUser
+      // right after calling setAuthUser. We navigate instead, and the
+      // ProtectedRoute sees the new state on its next render.
+      setAuthUser(userData)
       setSuccess('Login successful!')
       setUsername('')
       setPassword('')
+      // CHANGED: return to the page the user was redirected from, if any.
+      void navigate(getRedirectPath(location.state), { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.')
     } finally {

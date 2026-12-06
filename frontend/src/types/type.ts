@@ -1,4 +1,3 @@
-
 export interface Book {
   id: number
   title: string
@@ -15,6 +14,7 @@ export interface Book {
 export type NavbarUser = {
   name?: string | null
   email?: string | null
+  /** Absolute URL of the avatar image, or null when the user has none. */
   image?: string | null
 }
 
@@ -64,5 +64,5 @@ export type LoginResponse = {
 }
 
 export type LoginError = {
-  detail?: string | { msg?: string }[]
+  detail?: string | ValidationError[]
 }

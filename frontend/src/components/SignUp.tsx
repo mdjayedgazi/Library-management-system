@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ChangeEvent } from 'react'
-import { Link } from 'react-router';
+import { Link } from 'react-router'
 import { baseUel } from '../servies/BaseUel.tsx'
 
 import type {

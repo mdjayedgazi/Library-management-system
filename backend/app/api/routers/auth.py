@@ -1,16 +1,27 @@
+from pathlib import Path
 from typing import Annotated
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
+from starlette.concurrency import run_in_threadpool
 
 from app.core.database import db_Dependency
 from app.core.security import (
     create_access_token,
     get_password_hash,
     verify_password,
+)
+from app.core.uploads import (
+    ALLOWED_IMAGE_CONTENT_TYPES,
+    MAX_PROFILE_IMAGE_BYTES,
+    PROFILE_IMAGE_DIR,
+    PROFILE_IMAGES_URL_PREFIX,
+    detect_image_extension,
+    ensure_upload_dirs,
 )
 from app.dependencies.auth import user_dependency
 from app.models.user import Role, User
@@ -175,3 +186,77 @@ async def update_password(
     return {
         "message": "Password updated successfully",
     }
+
+
+@router.post("/profile-image", response_model=UserResponse)
+async def upload_profile_image(
+    current_user: user_dependency,
+    db: db_Dependency,
+    file: Annotated[UploadFile, File()],
+):
+    """Replace the authenticated user's profile image.
+
+    The upload is validated by its declared content type, its size, and its
+    actual file signature. Files are stored under a random name so the
+    original filename is never used or trusted.
+    """
+    if file.content_type not in ALLOWED_IMAGE_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Profile image must be a JPG, PNG, or WebP file",
+        )
+
+    data = await file.read(MAX_PROFILE_IMAGE_BYTES + 1)
+
+    if not data:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The uploaded file was empty",
+        )
+
+    if len(data) > MAX_PROFILE_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail="Profile image must be 2 MB or smaller",
+        )
+
+    extension = detect_image_extension(data)
+
+    if extension is None:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="The file is not a valid JPG, PNG, or WebP image",
+        )
+
+    await run_in_threadpool(ensure_upload_dirs)
+
+    filename = f"{current_user.id}-{uuid4().hex}{extension}"
+    destination = PROFILE_IMAGE_DIR / filename
+
+    # ``uuid4`` keeps names unique, so this write cannot collide with an
+    # existing upload. The thread pool avoids blocking the event loop.
+    await run_in_threadpool(destination.write_bytes, data)
+
+    previous_image = current_user.profile_image
+
+    current_user.profile_image = f"{PROFILE_IMAGES_URL_PREFIX}/{filename}"
+    db.add(current_user)
+
+    try:
+        await db.commit()
+        await db.refresh(current_user)
+    except Exception:
+        await db.rollback()
+        await run_in_threadpool(destination.unlink, True)
+        raise
+
+    if previous_image:
+        previous_path = Path(previous_image)
+        # Only delete files we created inside the upload directory.
+        if previous_path.parent == Path(PROFILE_IMAGES_URL_PREFIX):
+            await run_in_threadpool(
+                (PROFILE_IMAGE_DIR / previous_path.name).unlink,
+                True,
+            )
+
+    return current_user
