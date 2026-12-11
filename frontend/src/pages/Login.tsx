@@ -1,4 +1,4 @@
-import { useState, type FormEvent, useEffect } from 'react';
+import { useState, type FormEvent, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { baseUel } from '../servies/BaseUel.tsx'
 import type { LoginResponse, LoginError } from '../types/type.ts'
@@ -29,13 +29,13 @@ const Login = () => {
   const navigate = useNavigate()
   const location = useLocation()
   // CHANGED: one shared hook instead of a local useContext + manual check.
-  const { setAuthUser , authUser} = useAuth()
+  const { setAuthUser, authUser } = useAuth()
 
-      useEffect(() => {
-        if (authUser) {
-          console.dir(authUser)
-        }
-      }, [authUser])
+  useEffect(() => {
+    if (authUser) {
+      console.dir(authUser)
+    }
+  }, [authUser])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

@@ -17,7 +17,7 @@ const Avatar = ({ user }: { user: NavbarUser | null }) => {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white/10 text-xs font-semibold text-white"
+      className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-paper/15 bg-paper/10 text-xs font-semibold text-paper"
     >
       {showImage ? (
         <img
@@ -34,7 +34,7 @@ const Avatar = ({ user }: { user: NavbarUser | null }) => {
 }
 
 const menuItemClass =
-  'block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:bg-white/5 focus-visible:text-white focus-visible:outline-none'
+  'block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-paper/85 hover:bg-paper/5 hover:text-paper focus-visible:bg-paper/5 focus-visible:text-paper'
 
 type UserMenuProps = {
   user: NavbarUser | null
@@ -167,7 +167,7 @@ const UserMenu = ({ user, align, onLogout, onNavigate }: UserMenuProps) => {
         aria-controls={menuId}
         onClick={() => setIsMenuOpen((previous) => !previous)}
         onKeyDown={handleTriggerKeyDown}
-        className={`flex min-w-0 items-center gap-2.5 rounded-full border border-white/10 py-1.5 pr-3.5 pl-1.5 text-[13px] font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40 ${
+        className={`flex min-w-0 items-center gap-2.5 rounded-full border border-paper/10 py-1.5 pr-3.5 pl-1.5 text-[13px] font-medium text-paper hover:border-paper/20 hover:bg-paper/5 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass/40 ${
           align === 'stretch' ? 'w-full' : ''
         }`}
       >
@@ -178,7 +178,7 @@ const UserMenu = ({ user, align, onLogout, onNavigate }: UserMenuProps) => {
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
-          className={`size-3.5 shrink-0 text-zinc-500 transition-transform duration-200 ${
+          className={`size-3.5 shrink-0 text-paper/65 motion-safe:transition-transform duration-200 ${
             isMenuOpen ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -193,7 +193,7 @@ const UserMenu = ({ user, align, onLogout, onNavigate }: UserMenuProps) => {
           role="menu"
           aria-label="Account menu"
           onKeyDown={handleMenuKeyDown}
-          className={`absolute z-50 mt-2 min-w-48 rounded-xl border border-white/10 bg-[#0d0d10] p-1.5 shadow-2xl shadow-black/60 ${
+          className={`absolute z-50 mt-2 min-w-48 rounded-xl border border-paper/10 bg-forest p-1.5 shadow-2xl shadow-black/60 ${
             align === 'right' ? 'right-0' : 'left-0 w-full'
           }`}
         >
@@ -245,8 +245,8 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
   ]
 
   const activeLink = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-4 py-2 text-[13px] font-medium transition-colors ${
-      isActive ? 'bg-white/8 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+    `rounded-lg px-4 py-2 text-[13px] font-medium ${
+      isActive ? 'bg-paper/8 text-paper' : 'text-paper/75 hover:bg-paper/5 hover:text-paper'
     }`
 
   const handleMobileLogout = () => {
@@ -255,14 +255,14 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/8 bg-[#09090b]/90 backdrop-blur-xl">
+    <header className="library-chrome font-reading sticky top-0 z-50 border-b border-paper/8 bg-ink/95 backdrop-blur-xl">
       <nav
         aria-label="Main navigation"
         className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:h-19 lg:px-10"
       >
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/6 text-white">
+          <span className="flex size-9 items-center justify-center rounded-xl border border-paper/10 bg-paper/6 text-brass">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -276,8 +276,8 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
             </svg>
           </span>
 
-          <span className="text-[17px] font-semibold tracking-tight text-white">
-            Library<span className="text-zinc-500">.</span>
+          <span className="text-[17px] font-display font-semibold tracking-tight text-paper">
+            Library<span className="text-brass">.</span>
           </span>
         </div>
 
@@ -303,14 +303,14 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
               <>
                 <Link
                   to="/login"
-                  className="rounded-lg px-4 py-2 text-[13px] font-medium text-zinc-300 transition-colors hover:text-white"
+                  className="rounded-lg px-4 py-2 text-[13px] font-medium text-paper/85 hover:text-paper"
                 >
                   Sign in
                 </Link>
 
                 <Link
                   to="/signup"
-                  className="rounded-lg bg-white px-4 py-2.5 text-[13px] font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
+                  className="rounded-lg bg-brass px-4 py-2.5 text-[13px] font-semibold text-ink hover:bg-paper"
                 >
                   Get started
                 </Link>
@@ -325,7 +325,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
           onClick={() => setIsOpen((previous) => !previous)}
-          className="flex size-10 items-center justify-center rounded-lg border border-white/10 text-zinc-300 hover:bg-white/6 hover:text-white md:hidden"
+          className="flex size-10 items-center justify-center rounded-lg border border-paper/10 text-paper/85 hover:bg-paper/6 hover:text-paper md:hidden"
         >
           {isOpen ? (
             <svg
@@ -357,7 +357,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
       <div
         id="mobile-navigation"
         hidden={!isOpen}
-        className="border-t border-white/8 bg-[#09090b] md:hidden"
+        className="border-t border-paper/8 bg-ink md:hidden"
       >
         <div className="mx-auto max-w-7xl space-y-2 px-5 py-5 sm:px-8">
           <ul className="space-y-1">
@@ -370,8 +370,8 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
                   className={({ isActive }) =>
                     `block rounded-lg px-4 py-3 text-sm font-medium ${
                       isActive
-                        ? 'bg-white/8 text-white'
-                        : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                        ? 'bg-paper/8 text-paper'
+                        : 'text-paper/75 hover:bg-paper/5 hover:text-paper'
                     }`
                   }
                 >
@@ -383,7 +383,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
 
           {/* Mobile Actions */}
           {!isLoading && (
-            <div className="space-y-4 border-t border-white/8 pt-4">
+            <div className="space-y-4 border-t border-paper/8 pt-4">
               {isAuthenticated ? (
                 // CHANGED: same single button pattern as the desktop navbar.
                 // The key resets the dropdown whenever the panel is toggled, so
@@ -400,7 +400,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
                   <Link
                     to="/login"
                     onClick={() => setIsOpen(false)}
-                    className="flex-1 rounded-lg border border-white/10 py-3 text-center text-sm font-medium text-zinc-300 hover:bg-white/5"
+                    className="flex-1 rounded-lg border border-paper/10 py-3 text-center text-sm font-medium text-paper/85 hover:bg-paper/5"
                   >
                     Sign in
                   </Link>
@@ -408,7 +408,7 @@ export default function Navbar({ user, onLogout }: NavbarProps) {
                   <Link
                     to="/signup"
                     onClick={() => setIsOpen(false)}
-                    className="flex-1 rounded-lg bg-white py-3 text-center text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+                    className="flex-1 rounded-lg bg-brass py-3 text-center text-sm font-semibold text-ink hover:bg-paper"
                   >
                     Get started
                   </Link>
