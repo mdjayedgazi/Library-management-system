@@ -7,8 +7,8 @@ export interface Book {
   price: number
   total_copies: number
   available_copies: number
-  cover_image: string
-  created_at: number
+  cover_image: string | null
+  created_at: string
 }
 
 export type NavbarUser = {
@@ -19,7 +19,6 @@ export type NavbarUser = {
 }
 
 export type NavbarProps = {
-  isAuthenticated: boolean
   user: NavbarUser | null
   onLogout: () => void | Promise<void>
 }

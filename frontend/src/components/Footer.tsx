@@ -1,6 +1,10 @@
 import { Link } from 'react-router'
+import { useAuth } from '../context/useAuth.ts'
 
 export default function Footer() {
+  const { authUser, isLoading } = useAuth()
+  const showCatalog = !isLoading && authUser !== null
+
   return (
     <footer className="border-t p border-white/8 bg-[#09090b] text-zinc-400 mt-5">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -33,22 +37,24 @@ export default function Footer() {
               favorite read.
             </p>
 
-            <Link
-              to="/books"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              Explore our collection
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="size-4 transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
+            {showCatalog && (
+              <Link
+                to="/books"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                <path d="M5 12h14m-6-6 6 6-6 6" />
-              </svg>
-            </Link>
+                Explore our collection
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="size-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </Link>
+            )}
           </div>
 
           {/* Explore */}
@@ -58,16 +64,20 @@ export default function Footer() {
             </h2>
 
             <ul className="space-y-4 text-sm">
-              <li>
-                <Link to="/books" className="transition-colors hover:text-white">
-                  All Books
-                </Link>
-              </li>
-              <li>
-                <Link to="/categories" className="transition-colors hover:text-white">
-                  Categories
-                </Link>
-              </li>
+              {showCatalog && (
+                <>
+                  <li>
+                    <Link to="/books" className="transition-colors hover:text-white">
+                      All Books
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/categories" className="transition-colors hover:text-white">
+                      Categories
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link to="/about" className="transition-colors hover:text-white">
                   About Us
@@ -102,24 +112,26 @@ export default function Footer() {
           </nav>
 
           {/* Account */}
-          <nav aria-label="Account">
-            <h2 className="mb-5 text-xs font-semibold tracking-[0.16em] text-white uppercase">
-              Account
-            </h2>
+          {!isLoading && !authUser && (
+            <nav aria-label="Account">
+              <h2 className="mb-5 text-xs font-semibold tracking-[0.16em] text-white uppercase">
+                Account
+              </h2>
 
-            <ul className="space-y-4 text-sm">
-              <li>
-                <Link to="/login" className="transition-colors hover:text-white">
-                  Sign In
-                </Link>
-              </li>
-              <li>
-                <Link to="/signup" className="transition-colors hover:text-white">
-                  Create Account
-                </Link>
-              </li>
-            </ul>
-          </nav>
+              <ul className="space-y-4 text-sm">
+                <li>
+                  <Link to="/login" className="transition-colors hover:text-white">
+                    Sign In
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/signup" className="transition-colors hover:text-white">
+                    Create Account
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          )}
         </div>
 
         {/* Bottom footer */}

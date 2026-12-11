@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
+import { useAuth } from '../context/useAuth.ts'
 import { getInitials } from '../servies/profileImage.ts'
 import type { NavbarProps, NavbarUser } from '../types/type.ts'
 
@@ -228,13 +229,20 @@ const UserMenu = ({ user, align, onLogout, onNavigate }: UserMenuProps) => {
   )
 }
 
-export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps) {
+export default function Navbar({ user, onLogout }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const { pathname } = useLocation()
-
-  // CHANGED: the signup route is /signup, so the public auth pages are
-  // /login and /signup (previously this checked a non-existent /register).
-  const isAuthPage = pathname === '/login' || pathname === '/signup'
+  const { authUser, isLoading } = useAuth()
+  const isAuthenticated = !isLoading && authUser !== null
+  const links = [
+    { to: '/', label: 'Home' },
+    ...(isAuthenticated
+      ? [
+          { to: '/books', label: 'Books' },
+          { to: '/categories', label: 'Categories' },
+        ]
+      : []),
+    { to: '/about', label: 'About' },
+  ]
 
   const activeLink = ({ isActive }: { isActive: boolean }) =>
     `rounded-lg px-4 py-2 text-[13px] font-medium transition-colors ${
@@ -275,34 +283,18 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
 
         {/* Desktop Navigation */}
         <ul className="hidden items-center gap-1 md:flex">
-          <li>
-            <NavLink to="/" end className={activeLink}>
-              Home
-            </NavLink>
-          </li>
-
-          <li>
-            <NavLink to="/books" className={activeLink}>
-              Books
-            </NavLink>
-          </li>
-
-          <li>
-            <NavLink to="/categories" className={activeLink}>
-              Categories
-            </NavLink>
-          </li>
-
-          <li>
-            <NavLink to="/about" className={activeLink}>
-              About
-            </NavLink>
-          </li>
+          {links.map(({ to, label }) => (
+            <li key={to}>
+              <NavLink to={to} end={to === '/'} className={activeLink}>
+                {label}
+              </NavLink>
+            </li>
+          ))}
         </ul>
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 md:flex">
-          {!isAuthPage &&
+          {!isLoading &&
             (isAuthenticated ? (
               // CHANGED: one control replaces the old "My Account" link,
               // avatar and separate "Sign out" button.
@@ -369,74 +361,28 @@ export default function Navbar({ isAuthenticated, user, onLogout }: NavbarProps)
       >
         <div className="mx-auto max-w-7xl space-y-2 px-5 py-5 sm:px-8">
           <ul className="space-y-1">
-            <li>
-              <NavLink
-                to="/"
-                end
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm font-medium ${
-                    isActive
-                      ? 'bg-white/8 text-white'
-                      : 'text-zinc-400 hover:bg-white/5 hover:text-white'
-                  }`
-                }
-              >
-                Home
-              </NavLink>
-            </li>
-
-            <li>
-              <NavLink
-                to="/books"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm font-medium ${
-                    isActive
-                      ? 'bg-white/8 text-white'
-                      : 'text-zinc-400 hover:bg-white/5 hover:text-white'
-                  }`
-                }
-              >
-                Books
-              </NavLink>
-            </li>
-
-            <li>
-              <NavLink
-                to="/categories"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm font-medium ${
-                    isActive
-                      ? 'bg-white/8 text-white'
-                      : 'text-zinc-400 hover:bg-white/5 hover:text-white'
-                  }`
-                }
-              >
-                Categories
-              </NavLink>
-            </li>
-
-            <li>
-              <NavLink
-                to="/about"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm font-medium ${
-                    isActive
-                      ? 'bg-white/8 text-white'
-                      : 'text-zinc-400 hover:bg-white/5 hover:text-white'
-                  }`
-                }
-              >
-                About
-              </NavLink>
-            </li>
+            {links.map(({ to, label }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={to === '/'}
+                  onClick={() => setIsOpen(false)}
+                  className={({ isActive }) =>
+                    `block rounded-lg px-4 py-3 text-sm font-medium ${
+                      isActive
+                        ? 'bg-white/8 text-white'
+                        : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
 
           {/* Mobile Actions */}
-          {!isAuthPage && (
+          {!isLoading && (
             <div className="space-y-4 border-t border-white/8 pt-4">
               {isAuthenticated ? (
                 // CHANGED: same single button pattern as the desktop navbar.
