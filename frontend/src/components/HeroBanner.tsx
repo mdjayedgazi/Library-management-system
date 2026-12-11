@@ -1,6 +1,5 @@
 import type { PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { useAuth } from '../context/useAuth.ts'
 
 const tiltBooks = (event: PointerEvent<HTMLDivElement>) => {
   if (event.pointerType !== 'mouse') return
@@ -14,32 +13,24 @@ const tiltBooks = (event: PointerEvent<HTMLDivElement>) => {
 }
 
 export default function HeroBanner() {
-  const { authUser, isLoading } = useAuth()
-
   return (
     <section className="library-hero">
       <div className="library-shell library-hero-layout">
         <div>
+          <p className="library-kicker mb-5 text-paper/75">The library catalogue</p>
           <h1 className="library-headline">
             Find your next <em>chapter.</em>
           </h1>
           <p className="mt-6 max-w-md text-base leading-7 text-paper/75 sm:text-lg">
-            Browse the library shelves and find a book worth getting lost in.
+            Follow a favorite subject or find something unexpected on the library shelves.
           </p>
           <div className="mt-8 flex min-h-12 flex-wrap items-center gap-x-6 gap-y-3">
-            {!isLoading && (
-              <>
-                <Link to={authUser ? '/books' : '/login'} className="library-button">
-                  {authUser ? 'Explore Books' : 'Sign in to explore'}
-                  <span aria-hidden="true">↗</span>
-                </Link>
-                {!authUser && (
-                  <Link to="/signup" className="library-text-link">
-                    Get started
-                  </Link>
-                )}
-              </>
-            )}
+            <Link to="/books" className="library-button">
+              Explore Books <span aria-hidden="true">↗</span>
+            </Link>
+            <a href="#featured-books" className="library-text-link">
+              See featured books <span aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
         <div

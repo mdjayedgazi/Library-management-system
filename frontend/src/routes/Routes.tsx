@@ -26,16 +26,16 @@ const router = createBrowserRouter([
         element: <SignUp />,
       },
       {
+        path: '/books',
+        element: <Books />,
+      },
+      {
+        path: '/categories',
+        element: <Categories />,
+      },
+      {
         element: <ProtectedRoute />,
         children: [
-          {
-            path: '/books',
-            element: <Books />,
-          },
-          {
-            path: '/categories',
-            element: <Categories />,
-          },
           {
             path: '/account',
             element: <Account />,

@@ -3,7 +3,6 @@ import { useAuth } from '../context/useAuth.ts'
 
 export default function Footer() {
   const { authUser, isLoading } = useAuth()
-  const showCatalog = !isLoading && authUser !== null
 
   return (
     <footer className="library-chrome border-t border-paper/10 bg-ink font-reading text-paper/75">
@@ -37,24 +36,22 @@ export default function Footer() {
               favorite read.
             </p>
 
-            {showCatalog && (
-              <Link
-                to="/books"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-paper/85 hover:text-paper focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass"
+            <Link
+              to="/books"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-paper/85 hover:text-paper focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass"
+            >
+              Explore our collection
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                aria-hidden="true"
               >
-                Explore our collection
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14m-6-6 6 6-6 6" />
-                </svg>
-              </Link>
-            )}
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </Link>
           </div>
 
           {/* Explore */}
@@ -64,20 +61,16 @@ export default function Footer() {
             </h2>
 
             <ul className="space-y-4 text-sm">
-              {showCatalog && (
-                <>
-                  <li>
-                    <Link to="/books" className="transition-colors hover:text-paper">
-                      All Books
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/categories" className="transition-colors hover:text-paper">
-                      Categories
-                    </Link>
-                  </li>
-                </>
-              )}
+              <li>
+                <Link to="/books" className="transition-colors hover:text-paper">
+                  All Books
+                </Link>
+              </li>
+              <li>
+                <Link to="/categories" className="transition-colors hover:text-paper">
+                  Categories
+                </Link>
+              </li>
               <li>
                 <Link to="/about" className="transition-colors hover:text-paper">
                   About Us

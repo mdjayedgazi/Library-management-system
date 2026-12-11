@@ -229,20 +229,17 @@ const UserMenu = ({ user, align, onLogout, onNavigate }: UserMenuProps) => {
   )
 }
 
+const links = [
+  { to: '/', label: 'Home' },
+  { to: '/books', label: 'Books' },
+  { to: '/categories', label: 'Categories' },
+  { to: '/about', label: 'About' },
+]
+
 export default function Navbar({ user, onLogout }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const { authUser, isLoading } = useAuth()
   const isAuthenticated = !isLoading && authUser !== null
-  const links = [
-    { to: '/', label: 'Home' },
-    ...(isAuthenticated
-      ? [
-          { to: '/books', label: 'Books' },
-          { to: '/categories', label: 'Categories' },
-        ]
-      : []),
-    { to: '/about', label: 'About' },
-  ]
 
   const activeLink = ({ isActive }: { isActive: boolean }) =>
     `rounded-lg px-4 py-2 text-[13px] font-medium ${

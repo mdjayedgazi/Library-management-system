@@ -44,8 +44,12 @@
 }
 
 .library-text-link {
-  @apply inline-flex min-h-12 items-center text-sm font-semibold text-paper underline
+  @apply inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-paper underline
     decoration-brass underline-offset-4 hover:text-brass;
+}
+
+.library-kicker {
+  @apply font-mono text-xs font-semibold tracking-widest uppercase;
 }
 
 :is(
@@ -236,6 +240,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html:has(#featured-books) {
+    scroll-behavior: smooth;
+  }
+
   .library-book-fan {
     animation: library-float 4.5s ease-in-out;
   }
