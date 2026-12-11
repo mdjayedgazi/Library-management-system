@@ -1,2 +1,282 @@
 @import 'tailwindcss';
-@plugin "daisyui";
+@plugin 'daisyui';
+
+@theme {
+  --color-ink: #14110f;
+  --color-paper: #f5efe3;
+  --color-brass: #c8923a;
+  --color-forest: #1f3d34;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-reading: 'Inter', system-ui, sans-serif;
+}
+
+.library-shell {
+  width: min(100% - 2.5rem, 75rem);
+  margin-inline: auto;
+}
+
+.library-hero {
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 80% 34%, var(--color-forest), transparent 58%), var(--color-ink);
+}
+
+.library-hero-layout {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: clamp(3rem, 8vw, 7rem);
+}
+
+.library-headline {
+  font: 400 clamp(3.1rem, 7.5vw, 7.25rem) / 0.96 var(--font-display);
+  letter-spacing: -0.07em;
+}
+
+.library-headline em {
+  display: block;
+  color: var(--color-brass);
+}
+
+.library-button {
+  @apply inline-flex min-h-12 items-center justify-center gap-4 rounded-sm bg-brass px-5
+    py-3 text-sm font-bold text-ink hover:bg-paper;
+}
+
+.library-text-link {
+  @apply inline-flex min-h-12 items-center text-sm font-semibold text-paper underline
+    decoration-brass underline-offset-4 hover:text-brass;
+}
+
+:is(
+  .library-button,
+  .library-text-link,
+  .library-chrome :is(a, button),
+  .shelf-book
+):focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 4px;
+}
+
+.library-book-stage {
+  display: grid;
+  place-items: center;
+  min-height: clamp(15rem, 38vw, 28rem);
+  perspective: 900px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-brass) 17%, transparent),
+    transparent 67%
+  );
+}
+
+.library-book-tilt {
+  width: clamp(9rem, 21vw, 15rem);
+  aspect-ratio: 0.75;
+  transform-style: preserve-3d;
+}
+
+.library-book-fan {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.library-hero-book {
+  --binding: var(--color-paper);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-brass);
+  border-radius: 0.3rem 0.65rem 0.65rem 0.3rem;
+  box-shadow:
+    inset 0.55rem 0 color-mix(in srgb, var(--color-ink) 35%, transparent),
+    0.36rem 0.45rem var(--color-paper),
+    0.55rem 0.65rem var(--color-ink),
+    1rem 1.4rem 1.6rem color-mix(in srgb, var(--color-ink) 60%, transparent);
+  background: var(--binding);
+  color: var(--color-brass);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  transform: translateX(29%) rotateZ(22deg) rotateY(-12deg);
+}
+
+.library-hero-book:nth-child(2) {
+  --binding: var(--color-brass);
+  transform: translate3d(-29%, 3%, 14px) rotateZ(-24deg) rotateY(-14deg);
+}
+
+.library-hero-book:nth-child(3) {
+  --binding: var(--color-forest);
+  transform: translate3d(0, -6%, 28px) rotateZ(-6deg) rotateY(-16deg);
+}
+
+.library-hero-book:last-child::before {
+  content: '';
+  position: absolute;
+  inset: 9% 9% 9% 13%;
+  border: 3px double var(--color-brass);
+  border-radius: 48% 48% 0.3rem 0.3rem;
+}
+
+.featured-shelf {
+  --shelf-depth: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 0;
+}
+
+.shelf-book {
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+
+.shelf-cover-space {
+  display: grid;
+  justify-items: center;
+  padding: 1rem 0.9rem var(--shelf-depth);
+  perspective: 650px;
+  background:
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-forest) 16%, transparent),
+      transparent 66%
+    ),
+    repeating-linear-gradient(
+        3deg,
+        transparent 0 7px,
+        color-mix(in srgb, var(--color-ink) 5%, transparent) 8px 9px
+      )
+      bottom / 100% var(--shelf-depth) no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--color-brass) 82%, var(--color-ink)),
+        color-mix(in srgb, var(--color-brass) 40%, var(--color-ink))
+      )
+      bottom / 100% var(--shelf-depth) no-repeat;
+}
+
+.shelf-volume {
+  position: relative;
+  width: min(100%, 9.5rem);
+  aspect-ratio: 0.69;
+  transform-style: preserve-3d;
+  transform: rotateY(6deg);
+  box-shadow: 0.25rem 0.35rem 0.55rem color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.shelf-volume::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.8rem;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: repeating-linear-gradient(
+    0deg,
+    var(--color-forest) 0 25%,
+    var(--color-brass) 26% 27%,
+    var(--color-forest) 28% 50%
+  );
+}
+
+.shelf-cover {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.15rem 0.2rem 0.2rem 0.15rem;
+  background: var(--color-forest);
+  color: var(--color-paper);
+}
+
+.shelf-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shelf-cover-fallback {
+  display: grid;
+  align-content: center;
+  gap: 0.65rem;
+  height: 88%;
+  margin: 8%;
+  padding-inline: 5%;
+  border: 1px solid var(--color-brass);
+  text-align: center;
+  font: 400 clamp(0.75rem, 1.7vw, 1.05rem) / 1.2 var(--font-display);
+}
+
+.shelf-cover-fallback span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+.shelf-book-details {
+  padding: 0.9rem 0.65rem 0;
+  text-align: center;
+}
+
+.library-featured .btn-neutral {
+  @apply border-forest bg-forest text-paper hover:border-ink hover:bg-ink;
+}
+
+@media (width >= 48rem) {
+  .library-shell {
+    width: min(100% - 5rem, 75rem);
+  }
+
+  .library-hero-layout {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .featured-shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .library-book-fan {
+    animation: library-float 4.5s ease-in-out;
+  }
+
+  .shelf-volume {
+    transition: transform 260ms ease-out;
+  }
+
+  .shelf-book:focus-visible .shelf-volume {
+    transform: translateY(-0.45rem) rotateY(22deg);
+  }
+
+  .featured-shelf[data-entered='true'] > li {
+    animation: shelf-arrive 450ms ease-out var(--shelf-delay) backwards;
+  }
+
+  .featured-shelf > li:focus-within {
+    animation: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .library-book-tilt {
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 180ms ease-out;
+    }
+
+    .shelf-book:hover .shelf-volume {
+      transform: translateY(-0.45rem) rotateY(22deg);
+    }
+  }
+}
+
+@keyframes library-float {
+  50% {
+    transform: translateY(-0.55rem) rotateZ(1deg);
+  }
+}
+
+@keyframes shelf-arrive {
+  from {
+    transform: translateY(0.6rem);
+    opacity: 0;
+  }
+}
