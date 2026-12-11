@@ -4,6 +4,8 @@ import Home from '../pages/Home.tsx'
 import Login from '../pages/Login.tsx'
 import SignUp from '../pages/SignUpPage.tsx'
 import Account from '../pages/Account.tsx'
+import Books from '../pages/Books.tsx'
+import Categories from '../pages/Categories.tsx'
 import ProtectedRoute from '../components/ProtectedRoute.tsx'
 
 const router = createBrowserRouter([
@@ -24,10 +26,16 @@ const router = createBrowserRouter([
         element: <SignUp />,
       },
       {
-        // CHANGED: only the account page clearly needs login, so it is the
-        // only route wrapped by ProtectedRoute.
         element: <ProtectedRoute />,
         children: [
+          {
+            path: '/books',
+            element: <Books />,
+          },
+          {
+            path: '/categories',
+            element: <Categories />,
+          },
           {
             path: '/account',
             element: <Account />,

@@ -10,7 +10,7 @@ const BookCard = ({ book }: BookCardProps) => {
       {/* Book Cover */}
       <div className="flex h-56 items-center justify-center bg-base-200/40 px-3 py-3">
         <img
-          src={book.cover_image}
+          src={book.cover_image ?? undefined}
           alt={book.title}
           loading="lazy"
           className="h-full max-w-full rounded-md object-contain shadow-sm transition-transform duration-300 group-hover:scale-[1.03]"

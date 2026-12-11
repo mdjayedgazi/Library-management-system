@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
+import { useAuth } from '../context/useAuth.ts'
 
 const HeroBanner = () => {
+  const { authUser, isLoading } = useAuth()
   return (
     <section className="relative isolate mx-2 my-3 flex min-h-128 items-center overflow-hidden rounded-2xl border border-white/8 bg-[#09090b] px-5 py-16 sm:mx-4 sm:min-h-144 sm:px-8 lg:px-14 lg:mx-10">
       {/* Background image */}
@@ -37,22 +39,24 @@ const HeroBanner = () => {
 
         {/* Actions */}
         <div className="mt-9 flex flex-wrap items-center gap-4">
-          <Link
-            to="/books"
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            Explore Books
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="size-4"
-              aria-hidden="true"
+          {!isLoading && (
+            <Link
+              to={authUser ? '/books' : '/login'}
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              <path d="M5 12h14m-6-6 6 6-6 6" />
-            </svg>
-          </Link>
+              {authUser ? 'Explore Books' : 'Sign in to explore'}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="size-4"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </Link>
+          )}
 
           <Link
             to="/about"

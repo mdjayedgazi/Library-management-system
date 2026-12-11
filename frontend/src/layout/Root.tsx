@@ -45,7 +45,7 @@ const Root = () => {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#09090b]">
-      <Navbar isAuthenticated={authUser !== null} user={user} onLogout={handleLogout} />
+      <Navbar user={user} onLogout={handleLogout} />
 
       {/* CHANGED: show refresh failures on any page and offer a retry. */}
       {authError && (
